@@ -76,7 +76,7 @@ const Map = ({ hideLoadingOverlay, consented = true }: Props) => {
         layout: {
           'icon-image': IMAGE_ID,
           'icon-size': 0.6,
-          'icon-rotate': ['get', 'bearing'],
+          'icon-rotate': ['coalesce', ['get', 'bearing'], 0],
           'icon-rotation-alignment': 'map',
           'icon-allow-overlap': true,
         },
@@ -93,7 +93,7 @@ const Map = ({ hideLoadingOverlay, consented = true }: Props) => {
         layout: {
           'icon-image': SELECTED_IMAGE_ID,
           'icon-size': 0.7,
-          'icon-rotate': ['get', 'bearing'],
+          'icon-rotate': ['coalesce', ['get', 'bearing'], 0],
           'icon-rotation-alignment': 'map',
           'icon-allow-overlap': true,
         },
@@ -192,8 +192,8 @@ const Map = ({ hideLoadingOverlay, consented = true }: Props) => {
         properties: {
           id: v.id,
           routeId: v.routeId,
-          bearing: v.bearing ?? 0,
-          speed: v.speed ?? 0,
+          ...(v.bearing !== undefined && { bearing: v.bearing }),
+          ...(v.speed !== undefined && { speed: v.speed }),
           timestamp: v.timestamp,
         },
       })),

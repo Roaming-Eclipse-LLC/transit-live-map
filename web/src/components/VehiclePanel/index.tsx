@@ -7,6 +7,14 @@ interface Props {
   onClose: () => void;
 }
 
+const formatSpeed = (speed?: number) => {
+  if (speed === undefined) {
+    return '-';
+  }
+
+  return speed > 0 ? `${(speed * 2.23694).toFixed(1)} mph` : 'Stopped';
+};
+
 const VehiclePanel = ({ vehicle, onClose }: Props) => {
   const isVisible = vehicle !== null;
 
@@ -29,11 +37,7 @@ const VehiclePanel = ({ vehicle, onClose }: Props) => {
 
             <div className={styles.detail}>
               <span className={styles.label}>Speed</span>
-              <span className={styles.value}>
-                {vehicle.speed && vehicle.speed > 0
-                  ? `${(vehicle.speed * 2.23694).toFixed(1)} mph`
-                  : 'Stopped'}
-              </span>
+              <span className={styles.value}>{formatSpeed(vehicle.speed)}</span>
             </div>
 
             <div className={styles.detail}>
