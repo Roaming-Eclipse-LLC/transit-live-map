@@ -46,7 +46,7 @@ describe('VehiclePanel', () => {
     expect(screen.getByText('Stopped')).toBeInTheDocument();
   });
 
-  it('shows Stopped when speed is missing', () => {
+  it('shows a dash when speed is missing', () => {
     render(
       <VehiclePanel
         vehicle={{ ...vehicle, speed: undefined }}
@@ -54,7 +54,8 @@ describe('VehiclePanel', () => {
       />,
     );
 
-    expect(screen.getByText('Stopped')).toBeInTheDocument();
+    expect(screen.getByText('-')).toBeInTheDocument();
+    expect(screen.queryByText('Stopped')).not.toBeInTheDocument();
   });
 
   it('shows a dash when bearing is missing', () => {

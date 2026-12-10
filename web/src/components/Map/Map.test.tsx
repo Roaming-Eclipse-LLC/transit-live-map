@@ -165,6 +165,20 @@ describe('Map', () => {
       ]);
     });
 
+    it('rotates both arrow layers by bearing, falling back to north', () => {
+      render(<Map />);
+      loadMap();
+
+      const rotations = getMap().addLayer.mock.calls.map(
+        ([layer]) => layer.layout['icon-rotate'],
+      );
+
+      expect(rotations).toEqual([
+        ['coalesce', ['get', 'bearing'], 0],
+        ['coalesce', ['get', 'bearing'], 0],
+      ]);
+    });
+
     it('removes the map on unmount', () => {
       const { unmount } = render(<Map />);
       const fake = getMap();
@@ -196,7 +210,7 @@ describe('Map', () => {
       });
     });
 
-    it('defaults a missing bearing and speed to 0', () => {
+    it('leaves out bearing and speed when the vehicle has none', () => {
       vi.mocked(useVehicles).mockReturnValue([
         { ...vehicleA, bearing: undefined, speed: undefined },
       ]);
@@ -204,11 +218,13 @@ describe('Map', () => {
       render(<Map />);
       loadMap();
 
-      expect(lastGeoJson().features[0]).toEqual(
-        expect.objectContaining({
-          properties: expect.objectContaining({ bearing: 0, speed: 0 }),
-        }),
-      );
+      const { properties } = lastGeoJson().features[0] as {
+        properties: Record<string, unknown>;
+      };
+
+      expect(properties).not.toHaveProperty('bearing');
+      expect(properties).not.toHaveProperty('speed');
+      expect(properties).toHaveProperty('id', 'v1');
     });
 
     it('keeps arrows off the map until consent is given', () => {
@@ -300,6 +316,19 @@ describe('Map', () => {
         SELECTED_LAYER_ID,
         NO_SELECTION,
       );
+    });
+
+    it('shows dashes in the panel for a vehicle with no speed or bearing', () => {
+      render(<Map />);
+      loadMap();
+
+      // The map only stores the keys a vehicle actually has
+      clickAt([
+        { properties: { id: 'v3', routeId: '7', timestamp: 1780791463 } },
+      ]);
+
+      expect(screen.getByText('Route 7')).toBeInTheDocument();
+      expect(screen.getAllByText('-')).toHaveLength(2);
     });
   });
 
